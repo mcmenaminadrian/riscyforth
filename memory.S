@@ -205,7 +205,7 @@
 		tail NEXT
   defer_have_data:
 		#small stack
-		addi sp, sp, -8
+		addi sp, sp, -16
 		sd s0, 0(sp)
 		call utility_find_string
 		beqz a0, defer_gone_bad
@@ -288,12 +288,12 @@
 		la t0, dictionary
 		sd s0, 0(t0)
 		ld s0, 0(sp)
-		addi sp, sp, 8
+		addi sp, sp, 16
 		tail NEXT
 
   defer_gone_bad:
 		ld s0, 0(sp)
-		addi sp, sp, 8
+		addi sp, sp, 16
 		j create_gone_bad
 
 		CODEHEADERZ BODY_, >BODY, DEFER, 0x01
