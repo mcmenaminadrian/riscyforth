@@ -28,7 +28,9 @@
 	sd a0, 0(sp)
 	la t0, SCRATCH_PAD
 	sd zero, 0(t0)
+	addi sp, sp, -8
 	call reset_termios
+	addi sp, sp, 8
 	tail NEXT
 
 
@@ -40,7 +42,9 @@
 	call singlechar_raw_termios
 	addi sp, sp, -8
 	sd a0, 0(sp)
+	addi sp, sp, -8
 	call reset_raw_termios
+	addi sp, sp, 8
 	tail NEXT
 
 
