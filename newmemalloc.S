@@ -4,7 +4,7 @@
 .equ PAGE_SIZE, 0x1000
 
 .macro STACK_UP
-	addi sp, sp, -104
+	addi sp, sp, -112
 	sd ra, 0(sp)
 	sd s1, 16(sp)
 	sd s2, 24(sp)
@@ -32,11 +32,11 @@
 	ld s2, 24(sp)
 	ld s1, 16(sp)
 	ld ra, 0(sp)
-	addi sp, sp, 104
+	addi sp, sp, 112
 .endm
 
 allocate_memory_pages:				        # allocate pages for read, write, execute
-	addi sp, sp, -8
+	addi sp, sp, -16
 	sd ra, 0(sp)
 	li t0, MEM_PAGE_COUNT				# how many pages
 	li a1, PAGESIZE
@@ -47,7 +47,7 @@ allocate_memory_pages:				        # allocate pages for read, write, execute
 	li a5, 0
 	call mmap
 	ld ra, 0(sp)
-	addi sp, sp, 8
+	addi sp, sp, 16
 	beqz a0, memory_fail
 	ret
 
@@ -198,11 +198,11 @@ free_memory_allocator:				# call with a0 holding the address to be freed
 	ret
 execute_memory_free:
 	STACK_UP
-	addi sp, sp, -8
+	addi sp, sp, -16
 	sd a0, 0(sp)				# store address we are after
 	call find_block_memory_allocator	# look for the block
 	beqz a0, free_try_raw_free		# did not find - so just call free
-	addi sp, sp, 8				# restore stack
+	addi sp, sp, 16				# restore stack
 	ld s9, 8(a2)				# s9 holds next in used chain
 	beqz a3, free_at_chain_head		# if we are at top of the chain fix initial pointer only
 	sd s9, 8(a3)				# update previous tuple
@@ -218,7 +218,7 @@ free_update_free_chain:
 	ret
 free_try_raw_free:
 	ld a0, 0(sp)
-	addi sp, sp, 8
+	addi sp, sp, 16
 	call free
 	STACK_DOWN
 	li a0, 0
